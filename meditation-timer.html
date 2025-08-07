@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مؤقت التأمل مع صوت المطر</title>
+  <style>
+    body {
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      direction: rtl;
+    }
+    .timer-container {
+      background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+      width: 320px;
+      height: 280px;
+      border-radius: 25px;
+      box-shadow: 0 8px 15px rgba(161, 140, 209, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      user-select: none;
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-weight: 700;
+      font-size: 28px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+    #countdown {
+      font-size: 64px;
+      font-weight: bold;
+      margin-bottom: 25px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+    .buttons {
+      display: flex;
+      gap: 20px;
+    }
+    button {
+      background: rgba(255 255 255 / 0.3);
+      border: none;
+      padding: 12px 30px;
+      font-size: 18px;
+      border-radius: 20px;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: rgba(255 255 255 / 0.5);
+    }
+    audio {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="timer-container">
+    <h1>مؤقت التأمل</h1>
+    <div id="countdown">30:00</div>
+    <div class="buttons">
+      <button id="startPauseBtn">ابدأ / أوقف</button>
+      <button id="resetBtn">إعادة البدء</button>
+    </div>
+    <audio id="rainSound" loop>
+      <source src="https://cdn.pixabay.com/audio/2023/06/15/audio_6cc548ec08.mp3" type="audio/mpeg">
+      متصفحك لا يدعم تشغيل الصوت.
+    </audio>
+  </div>
+
+  <script>
+    const countdownEl = document.getElementById('countdown');
+    const startPauseBtn = document.getElementById('startPauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const rainSound = document.getElementById('rainSound');
+
+    let totalSeconds = 30 * 60; // 30 دقيقة
+    let intervalId = null;
+    let isRunning = false;
+
+    function updateDisplay(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      countdownEl.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (!isRunning) {
+        isRunning = true;
+        rainSound.volume = 0.3;
+        rainSound.play();
+        intervalId = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateDisplay(totalSeconds);
+          } else {
+            clearInterval(intervalId);
+            isRunning = false;
+            rainSound.pause();
+            alert('انتهى وقت التأمل 🌧️');
+          }
+        }, 1000);
+      }
+    }
+
+    function pauseTimer() {
+      if (isRunning) {
+        isRunning = false;
+        clearInterval(intervalId);
+        rainSound.pause();
+      }
+    }
+
+    function resetTimer() {
+      isRunning = false;
+      clearInterval(intervalId);
+      totalSeconds = 30 * 60;
+      updateDisplay(totalSeconds);
+      rainSound.pause();
+      rainSound.currentTime = 0;
+    }
+
+    startPauseBtn.addEventListener('click', () => {
+      if (isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    });
+
+    resetBtn.addEventListener('click', resetTimer);
+
+    updateDisplay(totalSeconds);
+  </script>
+
+</body>
+</html>
